@@ -17,12 +17,12 @@
 </header>
 <main>
 <h1>Privacy Policy</h1>
-<p class="date">Last updated November 24, 2026</p>
+<p class="date">Last updated December 3, 2026</p>
 
 <p>This policy explains what information The Move ("The Move," "we," "us") collects through The Move app and this website (the "Service"), how we use it, who can see it, and the choices you have. It's part of our <a href="/terms">Terms and Conditions</a>.</p>
 
 <div class="card">
-  <p><strong>The short version.</strong> We collect what we need to run the app: your name, birthday, email, photo, any socials you add and the bars you pick. Other users see your name, photo, socials and plans, never your email or birthday. We don't sell your information, show ads or track you across other apps. New profile photos are checked automatically by OpenAI's moderation service. You can delete your account and data in the app at any time.</p>
+  <p><strong>The short version.</strong> We collect what we need to run the app: your name, birthday, email, photo, any socials you add, the bars you pick, your friends and groups, and the messages you post in bar chats. Other users see your name, photo, socials, plans and chat messages, never your email or birthday. We don't sell your information, show ads or track you across other apps. New profile photos and chat messages are checked automatically by OpenAI's moderation service. You can delete your account and data in the app at any time.</p>
 </div>
 
 <h2>1. What we collect</h2>
@@ -31,19 +31,22 @@
   <li><strong>Account details:</strong> your name, date of birth, email address and password. Your password is stored only in scrambled (hashed) form, so we can't see it.</li>
   <li><strong>Profile photo:</strong> the photo of yourself that you add.</li>
   <li><strong>Socials (optional):</strong> any Instagram or Snapchat usernames you add.</li>
-  <li><strong>Plans:</strong> the bar you pick for a night, or that you're staying in.</li>
+  <li><strong>Plans:</strong> the bar you pick for a night, or that you're staying in. This includes plans made for you when you like a bar a friend sends you, or when your group's vote picks a bar.</li>
+  <li><strong>Friends and groups:</strong> friend requests you send, accept or deny, your friends list, the bars and nights you send friends and whether they liked them, the groups you're in, and the bars you suggest and vote on in them.</li>
+  <li><strong>Bar chat messages:</strong> the messages you post in a bar's chat (one per bar per night), and when you posted them.</li>
   <li><strong>Settings and agreements:</strong> whether "Hide my face and socials" is on, and which version of our Terms you agreed to and when.</li>
-  <li><strong>Safety activity:</strong> people you block, reports you send (who and why), and reports other users send about you.</li>
+  <li><strong>Safety activity:</strong> people you block, reports you send (who or which message, and why), and reports other users send about you or your messages.</li>
   <li><strong>Messages to us:</strong> anything you send to our support email.</li>
 </ul>
 <h3>Information collected automatically</h3>
 <ul>
   <li><strong>Technical information:</strong> when the app talks to our servers, our service providers log technical details such as your IP address, device and app version, and the time of the request. We use these logs to keep the Service running and secure.</li>
+  <li><strong>Push token:</strong> if you allow notifications, the app saves a push notification token for your phone so we can send friend alerts (friend requests, bars friends send you, and your group's picks). It's deleted when you log out or turn off friend alerts.</li>
 </ul>
 <h3>What we don't collect</h3>
 <ul>
   <li>The Move doesn't access your device's location, contacts, camera or microphone. It opens your photo library only when you choose a photo, and only the photo you pick is uploaded.</li>
-  <li>If you turn on notifications, the reminders are scheduled on your phone by the app itself. We don't collect a push token or any other information to send them, and they don't come from our servers.</li>
+  <li>The daily and weekend reminders are scheduled on your phone by the app itself and don't come from our servers. Only friend alerts are sent from our servers, using the push token described above.</li>
   <li>We don't collect payment information. The Move is free.</li>
   <li>We don't use advertising, ad identifiers, third-party analytics or tracking tools, and we don't track you across other companies' apps or websites. This website doesn't use cookies.</li>
 </ul>
@@ -53,14 +56,16 @@
   <li>To create your account, confirm your email address, keep your account secure and let you reset your password.</li>
   <li>To check that you're 18 or older.</li>
   <li>To show your profile and plans to other users, and to show how many people are going to each bar.</li>
-  <li>To check new profile photos for nudity, violence and other content that isn't allowed (see section 4).</li>
+  <li>To run friends, groups and bar chats: to let people find you by name, deliver friend requests and the bars friends send, count group votes, update plans when a friend likes your bar or a group picks one, and show bar chat messages.</li>
+  <li>To send friend alerts to your phone, if you allow notifications.</li>
+  <li>To check new profile photos and chat messages for nudity, violence, harassment and other content that isn't allowed (see section 4).</li>
   <li>To review reports, enforce our Terms, prevent abuse and keep users safe.</li>
   <li>To send account emails, such as verification codes and important notices about your account or our Terms. We don't send marketing emails unless you separately agree to them.</li>
   <li>To fix problems, improve the Service and comply with the law.</li>
 </ul>
 
 <h2>3. What other users can see</h2>
-<p>Other signed-in users can see your name, profile photo, any Instagram or Snapchat usernames you add, and the bar you pick for a night. They can't see your email address, date of birth or password.</p>
+<p>Other signed-in users can see your name, profile photo, any Instagram or Snapchat usernames you add, and the bar you pick for a night. They can find you by searching your name to send a friend request. Messages you post in a bar chat can be seen by any signed-in user, along with your name and photo. Only your friends see the bars you send them, and only people in a group see who's in it and what's suggested and voted on there. Other users can't see your email address, date of birth or password.</p>
 <p>If you turn on "Hide my face and socials," you still count toward a bar's total, but other users see a blank avatar and no socials. Profile photos are stored at a web address that the app uses to display them, so anyone who has that address can view the photo.</p>
 
 <h2>4. Who helps us run The Move</h2>
@@ -68,7 +73,8 @@
 <ul>
   <li><strong>Supabase</strong> hosts our database, sign-in system and photo storage on servers in the United States.</li>
   <li><strong>Resend</strong> sends our account emails, such as verification and password reset codes. It receives your email address and the content of those emails.</li>
-  <li><strong>OpenAI</strong> checks each new profile photo for content that isn't allowed. It receives the photo only, not your name or email. OpenAI says it doesn't use this data to train its models and keeps it no longer than 30 days unless the law requires otherwise. Photos it flags are deleted from our storage right away and are never shown to other users.</li>
+  <li><strong>OpenAI</strong> checks each new profile photo and each bar chat message for content that isn't allowed. It receives the photo or the message text only, not your name or email. OpenAI says it doesn't use this data to train its models and keeps it no longer than 30 days unless the law requires otherwise. Photos it flags are deleted from our storage right away, and messages it flags aren't posted.</li>
+  <li><strong>Expo</strong> (650 Industries) and <strong>Apple</strong> deliver friend alerts to your phone. They receive your phone's push token and the text of the alert, which can include a friend's name and a bar.</li>
   <li><strong>Apple</strong> distributes the app through the App Store. Apple's own privacy policy covers what it collects.</li>
 </ul>
 <p>When you tap a link to Instagram, Snapchat, a ticket seller or Apple Maps, you leave The Move, and that service's own privacy policy applies.</p>
@@ -84,7 +90,8 @@
 <h2>6. How long we keep it</h2>
 <ul>
   <li>We keep your information while your account is open.</li>
-  <li>When you delete your account (Profile, then "Delete my account"), we delete your account, profile, photo, plans, blocks and any reports about you. Reports you sent about other users may be kept without your name attached, so we can keep handling safety issues.</li>
+  <li>Bar chat messages are shown only for their night, and we delete them after 90 days. Friend requests, bars sent between friends and group votes for past nights may be kept until you delete your account.</li>
+  <li>When you delete your account (Profile, then "Delete my account"), we delete your account, profile, photo, plans, friends, group memberships and votes, bars sent and received, chat messages, push tokens, blocks and any reports about you. Reports you sent about other users may be kept without your name attached, so we can keep handling safety issues.</li>
   <li>Copies in our service providers' logs and backups may remain for a limited time before they're removed on those providers' normal schedules.</li>
   <li>We keep support emails as long as we need them to help you, and longer if the law requires.</li>
 </ul>
@@ -92,7 +99,8 @@
 <h2>7. Your choices</h2>
 <ul>
   <li>You can change your photo and socials, turn on "Hide my face and socials," change your password and delete your account at any time in the app.</li>
-  <li>Notifications are off unless you turn them on. You can turn them off at any time with the Notifications switch in your profile or in your phone's settings.</li>
+  <li>Notifications are off unless you turn them on. You can turn reminders and friend alerts off separately at any time with the switches in your profile, or turn off all notifications in your phone's settings.</li>
+  <li>You can remove a friend, leave a group, or delete your own chat message at any time. Blocking someone also removes them from your friends.</li>
   <li>You can ask us for a copy of your information, ask us to correct it, or ask us to delete it, by emailing <a href="mailto:support@officiallythemove.com">support@officiallythemove.com</a> from the address on your account. We'll reply within 30 days.</li>
   <li>Depending on where you live, you may have other privacy rights under your state's law. We'll honor the requests above wherever you live.</li>
 </ul>
