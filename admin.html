@@ -692,6 +692,8 @@ async function loadUpcoming() {
 
 // ---------- One-time job: shrink profile photos from before 1.5 ----------
 const SMALL = 60 * 1024; // already small enough
+// Remembered per photo version, so someone who uploads a new full-size photo later gets checked again.
+const doneKey = r => r.id + ":" + r.photo_version;
 function doneSet() { try { return new Set(JSON.parse(localStorage.getItem("tm.shrink.done") || "[]")); } catch { return new Set(); } }
 function saveDone(s) { try { localStorage.setItem("tm.shrink.done", JSON.stringify([...s])); } catch {} }
 async function avatarInfo(id) {
@@ -721,7 +723,8 @@ async function checkShrink() {
   const { data, error } = await sb.rpc("admin_photo_list");
   if (error) { $("shrinkCard").hidden = true; return null; } // job finished and removed (0007)
   $("shrinkCard").hidden = false;
-  const left = data.filter(r => !doneSet().has(r.id)).length;
+  const ds = doneSet();
+  const left = data.filter(r => !ds.has(doneKey(r))).length;
   $("shrinkStatus").textContent = left ? left + " of " + data.length + " photos to check." : "All " + data.length + " photos are done.";
   return data;
 }
@@ -731,7 +734,7 @@ async function runShrink() {
   const rows = await checkShrink();
   if (!rows) { btn.disabled = false; return; }
   const done = doneSet();
-  const todo = rows.filter(r => !done.has(r.id));
+  const todo = rows.filter(r => !done.has(doneKey(r)));
   const stats = { saved: 0, shrunk: 0, skipped: 0, failed: 0 };
   let n = 0;
   $("shrinkBar").hidden = false;
@@ -748,7 +751,7 @@ async function runShrink() {
         const r = await shrinkOne(row, stats);
         if (r === "shrunk") stats.shrunk++;
         else stats.skipped++;
-        if (r !== "changed") { done.add(row.id); if (n % 10 === 0) saveDone(done); }
+        if (r !== "changed") { done.add(doneKey(row)); if (n % 10 === 0) saveDone(done); }
       } catch (e) {
         stats.failed++;
         console.warn("shrink failed", row.id, e);
