@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · The Move</title>
+<meta name="theme-color" content="#0A0F24">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --night:#0A0F24; --panel:#131A38; --ink:#EEF0FA; --muted:#98A1C4; --flare:#FF4B5C; --paper:#F4EAD5; --red:#D3263A; --line:rgba(238,240,250,.13); --ok:#3DDC97; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--night); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(10,15,36,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header img { width: 30px; height: 30px; border-radius: 8px; }
+  header b { font-size: 17px; letter-spacing: .2px; }
+  header .who { margin-left: auto; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; min-width: 0; }
+  header .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 520px) { header .who span { display: none; } }
+  header .who button { flex: none; }
+  header b { white-space: nowrap; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 14px 0; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+  label .count { float: right; font-weight: 500; }
+  input[type=text], input[type=email], input[type=password], input[type=url], input[type=date], textarea, select {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--night); border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 12px; outline: none; -webkit-appearance: none; appearance: none;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 34px; }
+  input:focus, textarea:focus, select:focus { border-color: var(--flare); }
+  textarea { resize: vertical; min-height: 70px; }
+  .prefix { position: relative; }
+  .prefix span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .prefix input { padding-left: 28px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 200px; }
+  button { font: inherit; font-weight: 700; font-size: 15px; border-radius: 12px; border: 0; padding: 12px 16px; cursor: pointer; color: #fff; background: var(--flare); }
+  button.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  button.danger { background: transparent; color: var(--flare); border: 1.5px solid rgba(255,75,92,.55); }
+  button.small { font-size: 13px; padding: 7px 11px; border-radius: 10px; }
+  button:disabled { opacity: .55; cursor: default; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .chips button { background: transparent; border: 1.5px solid var(--line); color: var(--ink); font-size: 13px; padding: 7px 12px; border-radius: 999px; }
+  .chips button[aria-pressed=true] { border-color: var(--flare); background: rgba(255,75,92,.14); }
+  .when { font-size: 15px; font-weight: 700; margin-top: 10px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.dirty { color: var(--paper); }
+  .status.ok { color: var(--ok); }
+  .err { color: #ff8d98; font-size: 13.5px; margin-top: 6px; }
+  .notice { background: rgba(244,234,213,.1); border: 1px solid rgba(244,234,213,.35); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+  .djphoto { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .djphoto .ph { width: 64px; height: 64px; border-radius: 50%; background: var(--flare) center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none; }
+  .file { position: relative; overflow: hidden; display: inline-block; }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+  .tile { background: var(--night); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .tile img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #000; }
+  .tile .tb { display: flex; gap: 6px; padding: 6px; justify-content: space-between; }
+  .tile .tb button { flex: 1; padding: 6px 0; font-size: 14px; min-width: 0; }
+  .tile .tb button.danger { flex: 2; }
+  .preview { margin-top: 14px; border-radius: 14px; background: var(--paper); color: var(--night); padding: 12px 14px; }
+  .preview small { display: block; color: var(--red); font-weight: 800; font-size: 11.5px; letter-spacing: .8px; text-transform: uppercase; }
+  .preview b { font-size: 15.5px; }
+  .up { list-style: none; margin: 0; padding: 0; }
+  .up li { border-top: 1px solid var(--line); padding: 10px 2px; cursor: pointer; }
+  .up li:first-child { border-top: 0; }
+  .up li:hover { background: rgba(255,255,255,.03); }
+  .up .d { font-weight: 700; font-size: 14px; }
+  .up .t { color: var(--muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { height: 10px; border-radius: 6px; background: var(--night); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--flare); transition: width .2s; }
+  #toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--paper); color: var(--night); font-weight: 700; font-size: 14px; padding: 12px 16px; border-radius: 12px; max-width: calc(100% - 32px); box-shadow: 0 8px 30px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
+  #toast.on { opacity: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/apple-touch-icon.png" alt="">
+  <b>The Move · Admin</b>
+  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="ghost small" id="signOut" type="button">Sign out</button></div>
+</header>
+<main>
+  <p id="loading" class="muted">Loading…</p>
+
+  <!-- Sign in -->
+  <section id="signin" hidden>
+    <h1>Sign in</h1>
+    <p class="muted">Use your The Move account. Only admin accounts can make changes.</p>
+    <form id="signinForm" class="card" autocomplete="on">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <div class="err" id="signinErr" hidden></div>
+      <div class="actions"><button type="submit" id="signinBtn">Sign in</button></div>
+    </form>
+  </section>
+
+  <!-- Not an admin -->
+  <section id="denied" hidden>
+    <h1>No access</h1>
+    <p class="muted">This account can't edit bar info. Sign out and use the admin account.</p>
+  </section>
+
+  <!-- Editor -->
+  <section id="editor" hidden>
+    <div class="card">
+      <div class="row">
+        <div><label for="bar">Bar</label><select id="bar"></select></div>
+        <div><label for="night">Night</label><input type="date" id="night"></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="when" id="when"></div>
+      <div class="notice" id="switchWarn" hidden>You have changes that aren't saved yet. <button class="small" type="button" id="saveFirst">Save</button> <button class="ghost small" type="button" id="discard">Discard</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Note for the night</h2>
+      <p class="muted">Shows on the bar's page between "I'm going" and Bar chat. Leave it empty for no note.</p>
+      <label for="note">Note <span class="count" id="noteCount">0/140</span></label>
+      <textarea id="note" maxlength="140" placeholder="Ugly sweater night. Best sweater drinks free."></textarea>
+      <div class="preview" id="notePreview" hidden><small id="notePreviewK">Tonight</small><b id="notePreviewT"></b></div>
+    </div>
+
+    <div class="card">
+      <h2>DJ</h2>
+      <p class="muted">Shows where the Tickets button used to be. Leave the name empty for no DJ.</p>
+      <label for="djName">DJ name <span class="count" id="djNameCount">0/60</span></label>
+      <input type="text" id="djName" maxlength="60" autocomplete="off" placeholder="DJ name">
+      <label for="djBio">About the DJ <span class="count" id="djBioCount">0/300</span></label>
+      <textarea id="djBio" maxlength="300" placeholder="Hip-hop and throwbacks all night."></textarea>
+      <label>DJ photo</label>
+      <div class="djphoto">
+        <div class="ph" id="djPh">DJ</div>
+        <span class="file"><button class="ghost small" type="button" id="djPhotoBtn">Add photo</button><input type="file" id="djPhoto" accept="image/*" aria-label="DJ photo"></span>
+        <button class="danger small" type="button" id="djPhotoRemove" hidden>Remove</button>
+      </div>
+      <div class="row">
+        <div><label for="djIg">Instagram</label><div class="prefix"><span>@</span><input type="text" id="djIg" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username"></div></div>
+        <div><label for="djTt">TikTok</label><div class="prefix"><span>@</span><input type="text" id="djTt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username"></div></div>
+      </div>
+      <div class="row">
+        <div><label for="djSc">SoundCloud</label><input type="text" id="djSc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="soundcloud.com/…"></div>
+        <div><label for="djLink">Other link</label><input type="url" id="djLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…"></div>
+      </div>
+      <p class="muted" style="margin-top:8px">You can paste a full profile link and it'll keep just the username.</p>
+    </div>
+
+    <div class="card">
+      <label for="repeat" style="margin-top:0">Also put this on</label>
+      <select id="repeat">
+        <option value="0">Just this night</option>
+        <option value="1">The next 1 week too</option>
+        <option value="2">The next 2 weeks too</option>
+        <option value="3">The next 3 weeks too</option>
+        <option value="4">The next 4 weeks too</option>
+        <option value="6">The next 6 weeks too</option>
+        <option value="8">The next 8 weeks too</option>
+      </select>
+      <div class="muted" id="repeatInfo" style="margin-top:6px"></div>
+      <div class="err" id="saveErr" hidden></div>
+      <div class="actions">
+        <button type="button" id="save">Save</button>
+        <button type="button" class="danger" id="clear">Clear this night</button>
+        <span class="status" id="status"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="photosTitle">Photos</h2>
+      <p class="muted">Show at the top of the bar's page, in this order. Photos are shrunk before they upload.</p>
+      <div class="actions" style="margin-top:8px">
+        <span class="file"><button type="button" id="addPhotosBtn">Add photos</button><input type="file" id="addPhotos" accept="image/*" multiple aria-label="Add bar photos"></span>
+        <span class="status" id="photoStatus"></span>
+      </div>
+      <div class="grid" id="photos"></div>
+    </div>
+
+    <div class="card">
+      <h2>Coming up</h2>
+      <p class="muted">Every bar with a note or DJ from tonight on. Tap one to edit it.</p>
+      <ul class="up" id="upcoming"></ul>
+    </div>
+
+    <div class="card" id="shrinkCard" hidden>
+      <h2>Old profile photos</h2>
+      <p class="muted" id="shrinkInfo">Photos uploaded before version 1.5 are full size. This makes a 400×400 copy of each one and saves it in its place, so faces load faster and use less data. Keep this page open until it finishes. If it stops, run it again and it picks up where it left off.</p>
+      <div class="actions"><button type="button" id="shrinkBtn">Shrink old photos</button><span class="status" id="shrinkStatus"></span></div>
+      <div class="bar" id="shrinkBar" hidden><i id="shrinkFill"></i></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+// Bars come from the app's src/data/bars.ts (website/build.py fills this in).
+const BARS = [{"id": "tinroof", "city": "delray", "name": "Tin Roof"}, {"id": "honey", "city": "delray", "name": "Honey"}, {"id": "throw", "city": "delray", "name": "THRōW Social"}, {"id": "standardd", "city": "delray", "name": "The Standard"}, {"id": "johnnie", "city": "delray", "name": "Johnnie Brown's"}, {"id": "bounce", "city": "delray", "name": "Bounce"}, {"id": "gnjb", "city": "delray", "name": "Good Night John Boy"}, {"id": "hurricane", "city": "delray", "name": "Hurricane Bar"}, {"id": "obrians", "city": "boca", "name": "O'Brian's Irish Pub"}, {"id": "standardb", "city": "boca", "name": "The Standard"}, {"id": "one11", "city": "boca", "name": "One11"}, {"id": "irishmen", "city": "boca", "name": "The Irishmen"}, {"id": "lion", "city": "boca", "name": "Lion & Eagle"}, {"id": "hideaway", "city": "boca", "name": "Boca Hideaway"}, {"id": "dicey", "city": "ftl", "name": "Dicey Riley's"}, {"id": "backyard", "city": "ftl", "name": "Backyard", "shut": true}, {"id": "kemistry", "city": "ftl", "name": "Kemistry"}, {"id": "munchies", "city": "ftl", "name": "Munchie's Pizza Club"}, {"id": "sway", "city": "ftl", "name": "Sway Nightclub"}, {"id": "rhythm", "city": "ftl", "name": "Rhythm & Vine"}, {"id": "amso", "city": "ftl", "name": "American Social"}, {"id": "rockbar", "city": "ftl", "name": "Rock Bar"}, {"id": "elbo", "city": "ftl", "name": "Elbo Room"}];
+const AREAS = { delray: "Delray", boca: "Boca", ftl: "Fort Lauderdale" };
+// The public (publishable) key, the same one the app uses. What each account may change is enforced by the database.
+const SUPABASE_URL = "https://sclyjyrckqaygnjhsfke.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2eHzighrfXYcLptIJH0y0Q_FT9WO6ig";
+const MEDIA = "bar-media";
+
+const $ = id => document.getElementById(id);
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const barName = id => (BARS.find(b => b.id === id) || { name: id }).name;
+
+let sb = null;
+let state = { bar: "", night: "", row: null, djPhoto: null, dirty: false, pending: null, photos: [], upcoming: [] };
+
+// ---------- Dates (Eastern time; before 5 AM still counts as the night before, like the app) ----------
+function tonight() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() - 5 * 3600e3));
+}
+function addDays(s, n) {
+  const d = new Date(s + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function dow(s) { return new Date(s + "T12:00:00Z").getUTCDay(); }
+function label(s) { const d = new Date(s + "T12:00:00Z"); return WD[d.getUTCDay()] + ", " + MON[d.getUTCMonth()] + " " + d.getUTCDate(); }
+function rel(s) {
+  const t = tonight();
+  if (s === t) return "Tonight";
+  if (s === addDays(t, 1)) return "Tomorrow";
+  return label(s);
+}
+
+// ---------- Little helpers ----------
+let toastTimer = 0;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 3500);
+}
+function show(id) { for (const s of ["loading", "signin", "denied", "editor"]) $(s).hidden = s !== id; }
+function mediaUrl(path) { return path ? sb.storage.from(MEDIA).getPublicUrl(path).data.publicUrl : ""; }
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function friendly(e) {
+  const m = String((e && (e.message || e.error_description)) || e || "");
+  if (/row-level security|permission denied|not authorized|Only admins/i.test(m)) return "This account isn't allowed to change that.";
+  if (/JWT|expired|session/i.test(m)) return "You were signed out. Sign in again.";
+  if (/Failed to fetch|NetworkError|network/i.test(m)) return "No connection. Check your internet and try again.";
+  if (/check constraint/i.test(m)) return "Something in the form isn't allowed. Check the fields and try again.";
+  return m || "Something went wrong. Try again.";
+}
+
+// Social handles: keep just the username, even if a whole link was pasted.
+function handle(kind, v) {
+  v = String(v || "").trim();
+  if (!v) return "";
+  const pats = {
+    ig: /instagram\.com\/([A-Za-z0-9._]+)/i,
+    tt: /tiktok\.com\/@?([A-Za-z0-9._]+)/i,
+    sc: /soundcloud\.com\/([A-Za-z0-9_-]+)/i,
+  };
+  const m = v.match(pats[kind]);
+  if (m) v = m[1];
+  return v.replace(/^@+/, "").replace(/\/+$/, "");
+}
+function cleanLink(v) {
+  v = String(v || "").trim();
+  if (!v) return "";
+  if (/^http:\/\//i.test(v)) v = "https://" + v.slice(7);
+  if (!/^https:\/\//i.test(v)) v = "https://" + v;
+  return v;
+}
+
+// ---------- Photos: shrink in the browser before uploading ----------
+async function decode(file) {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    // Some browsers can't read a File directly; fall back to an <img>.
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } catch {
+      throw new Error("Couldn't read that photo. Use a JPEG or PNG.");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
+/** Draws (sx, sy, sw, sh) of src into a w x h JPEG, halving in steps so big photos stay sharp. */
+async function render(src, sx, sy, sw, sh, w, h, quality) {
+  let cur = src, cx = sx, cy = sy, cw = sw, ch = sh;
+  while (cw / 2 >= w && ch / 2 >= h) {
+    const c = document.createElement("canvas");
+    c.width = Math.round(cw / 2); c.height = Math.round(ch / 2);
+    const g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(cur, cx, cy, cw, ch, 0, 0, c.width, c.height);
+    cur = c; cx = 0; cy = 0; cw = c.width; ch = c.height;
+  }
+  const out = document.createElement("canvas");
+  out.width = w; out.height = h;
+  const g = out.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, w, h);
+  g.drawImage(cur, cx, cy, cw, ch, 0, 0, w, h);
+  return await new Promise((res, rej) => out.toBlob(b => (b ? res(b) : rej(new Error("Couldn't save that photo."))), "image/jpeg", quality));
+}
+/** Keeps the shape, longest side at most `max`. */
+async function shrinkFit(file, max) {
+  const img = await decode(file);
+  const iw = img.width, ih = img.height;
+  const k = Math.min(1, max / Math.max(iw, ih));
+  const w = Math.max(1, Math.round(iw * k)), h = Math.max(1, Math.round(ih * k));
+  return { blob: await render(img, 0, 0, iw, ih, w, h, 0.82), w, h };
+}
+/** Center square, `size` x `size` (never enlarged). */
+async function shrinkSquare(src, size, quality) {
+  const img = src instanceof Blob ? await decode(src) : src;
+  const side = Math.min(img.width, img.height);
+  const out = Math.min(size, side);
+  return await render(img, Math.floor((img.width - side) / 2), Math.floor((img.height - side) / 2), side, side, out, out, quality);
+}
+
+// ---------- Bar + night picker ----------
+function fillBars() {
+  const sel = $("bar");
+  sel.textContent = "";
+  for (const city of Object.keys(AREAS)) {
+    const g = document.createElement("optgroup");
+    g.label = AREAS[city];
+    for (const b of BARS.filter(x => x.city === city)) {
+      const o = document.createElement("option");
+      o.value = b.id;
+      o.textContent = b.name + (b.shut ? " (closed for now)" : "");
+      g.appendChild(o);
+    }
+    sel.appendChild(g);
+  }
+}
+function fillChips() {
+  const t = tonight();
+  const box = $("chips");
+  box.textContent = "";
+  const days = [t, addDays(t, 1)];
+  for (const target of [4, 5, 6]) { // next Thu, Fri, Sat
+    let d = t;
+    for (let i = 0; i < 7; i++, d = addDays(d, 1)) if (dow(d) === target) break;
+    if (!days.includes(d)) days.push(d);
+  }
+  days.sort();
+  for (const d of days) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = d === t ? "Tonight" : d === addDays(t, 1) ? "Tomorrow" : WD[dow(d)];
+    b.dataset.night = d;
+    b.addEventListener("click", () => pick(state.bar, d));
+    box.appendChild(b);
+  }
+}
+function markChips() {
+  for (const b of $("chips").children) b.setAttribute("aria-pressed", String(b.dataset.night === state.night));
+}
+
+/** Switch to a bar and night, unless there are unsaved changes. */
+function pick(bar, night) {
+  if (bar === state.bar && night === state.night) return;
+  if (state.dirty) {
+    state.pending = { bar, night };
+    $("bar").value = state.bar;
+    $("night").value = state.night;
+    $("switchWarn").hidden = false;
+    $("switchWarn").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return;
+  }
+  const barChanged = bar !== state.bar;
+  state.bar = bar;
+  state.night = night;
+  $("bar").value = bar;
+  $("night").value = night;
+  try { localStorage.setItem("tm.admin.bar", bar); } catch {}
+  markChips();
+  loadNight();
+  if (barChanged) loadPhotos();
+}
+
+// ---------- One night's note and DJ ----------
+const FIELDS = ["note", "djName", "djBio", "djIg", "djTt", "djSc", "djLink"];
+function setForm(r) {
+  r = r || {};
+  $("note").value = r.note || "";
+  $("djName").value = r.dj_name || "";
+  $("djBio").value = r.dj_bio || "";
+  $("djIg").value = r.dj_instagram || "";
+  $("djTt").value = r.dj_tiktok || "";
+  $("djSc").value = r.dj_soundcloud || "";
+  $("djLink").value = r.dj_link || "";
+  state.djPhoto = r.dj_photo_path || null;
+  showDjPhoto();
+  counts();
+  state.snap = snap();
+  setDirty(false);
+}
+/** The form as it is now, to tell whether anything changed since it loaded or saved. */
+function snap() { return JSON.stringify(FIELDS.map(id => $(id).value.trim()).concat([state.djPhoto || ""])); }
+function changed() { setDirty(snap() !== state.snap); }
+function showDjPhoto() {
+  const ph = $("djPh");
+  if (state.djPhoto) {
+    ph.style.backgroundImage = "url(" + JSON.stringify(mediaUrl(state.djPhoto)) + ")";
+    ph.textContent = "";
+    $("djPhotoBtn").textContent = "Change photo";
+    $("djPhotoRemove").hidden = false;
+  } else {
+    ph.style.backgroundImage = "";
+    ph.textContent = "DJ";
+    $("djPhotoBtn").textContent = "Add photo";
+    $("djPhotoRemove").hidden = true;
+  }
+}
+function counts() {
+  $("noteCount").textContent = $("note").value.length + "/140";
+  $("djNameCount").textContent = $("djName").value.length + "/60";
+  $("djBioCount").textContent = $("djBio").value.length + "/300";
+  const n = $("note").value.trim();
+  $("notePreview").hidden = !n;
+  $("notePreviewK").textContent = state.night === tonight() ? "Tonight" : label(state.night || tonight());
+  $("notePreviewT").textContent = n;
+}
+function setDirty(d) {
+  state.dirty = d;
+  const s = $("status");
+  s.className = "status" + (d ? " dirty" : "");
+  s.textContent = d ? "Not saved yet" : state.row ? "Saved" : "Nothing set for this night";
+  if (!d) $("switchWarn").hidden = true;
+}
+function whenText() {
+  $("when").textContent = barName(state.bar) + " · " + rel(state.night) + (rel(state.night) !== label(state.night) ? " (" + label(state.night) + ")" : "");
+}
+async function loadNight() {
+  whenText();
+  counts();
+  $("saveErr").hidden = true;
+  const want = state.bar + "|" + state.night;
+  $("status").textContent = "Loading…";
+  const { data, error } = await sb.from("bar_nights").select("*").eq("bar_id", state.bar).eq("night", state.night).maybeSingle();
+  if (want !== state.bar + "|" + state.night) return; // switched again while loading
+  if (error) { $("status").textContent = ""; toast(friendly(error)); return; }
+  state.row = data || null;
+  setForm(data);
+  repeatInfo();
+}
+
+function collect() {
+  const v = id => $(id).value.trim();
+  const r = {
+    note: v("note") || null,
+    dj_name: v("djName") || null,
+    dj_bio: v("djBio") || null,
+    dj_instagram: handle("ig", v("djIg")) || null,
+    dj_tiktok: handle("tt", v("djTt")) || null,
+    dj_soundcloud: handle("sc", v("djSc")) || null,
+    dj_link: cleanLink(v("djLink")) || null,
+    dj_photo_path: state.djPhoto || null,
+  };
+  const errs = [];
+  if (r.dj_instagram && !/^[A-Za-z0-9._]{1,30}$/.test(r.dj_instagram)) errs.push("Instagram usernames use only letters, numbers, periods and underscores.");
+  if (r.dj_tiktok && !/^[A-Za-z0-9._]{1,30}$/.test(r.dj_tiktok)) errs.push("TikTok usernames use only letters, numbers, periods and underscores.");
+  if (r.dj_soundcloud && !/^[A-Za-z0-9_-]{1,60}$/.test(r.dj_soundcloud)) errs.push("That SoundCloud name doesn't look right. Paste the profile link instead.");
+  if (r.dj_link && (!/^https:\/\/[^\s]+\.[^\s]+$/.test(r.dj_link) || r.dj_link.length > 300)) errs.push("The other link doesn't look like a web address.");
+  const djExtra = r.dj_bio || r.dj_instagram || r.dj_tiktok || r.dj_soundcloud || r.dj_link || r.dj_photo_path;
+  if (djExtra && !r.dj_name) errs.push("Add the DJ's name, or clear the DJ fields. DJ info only shows when there's a name.");
+  return { r, errs, empty: !r.note && !r.dj_name && !djExtra };
+}
+function nightsToSave() {
+  const n = Number($("repeat").value) || 0;
+  const out = [state.night];
+  for (let i = 1; i <= n; i++) out.push(addDays(state.night, 7 * i));
+  return out;
+}
+async function repeatInfo() {
+  const nights = nightsToSave();
+  const el = $("repeatInfo");
+  if (nights.length === 1) { el.textContent = ""; return; }
+  el.textContent = "Saves on " + nights.map(label).join(", ") + ".";
+  const { data } = await sb.from("bar_nights").select("night").eq("bar_id", state.bar).in("night", nights.slice(1));
+  if (data && data.length) el.textContent += " " + data.map(x => label(x.night)).join(", ") + (data.length === 1 ? " already has" : " already have") + " something, which saving replaces.";
+}
+
+async function save() {
+  $("saveErr").hidden = true;
+  const { r, errs, empty } = collect();
+  if (errs.length) { $("saveErr").textContent = errs.join(" "); $("saveErr").hidden = false; return false; }
+  const nights = nightsToSave();
+  const btn = $("save");
+  btn.disabled = true;
+  try {
+    if (empty) {
+      const { error } = await sb.from("bar_nights").delete().eq("bar_id", state.bar).in("night", nights);
+      if (error) throw error;
+      state.row = null;
+    } else {
+      const rows = nights.map(night => Object.assign({ bar_id: state.bar, night }, r));
+      const { error } = await sb.from("bar_nights").upsert(rows, { onConflict: "bar_id,night" });
+      if (error) throw error;
+      state.row = rows[0];
+    }
+    state.snap = snap();
+    setDirty(false);
+    $("status").className = "status ok";
+    $("status").textContent = (empty ? "Cleared" : "Saved") + (nights.length > 1 ? " on " + nights.length + " nights" : "") + ". It's in the app now.";
+    $("repeat").value = "0";
+    repeatInfo();
+    loadUpcoming();
+    return true;
+  } catch (e) {
+    $("saveErr").textContent = friendly(e);
+    $("saveErr").hidden = false;
+    return false;
+  } finally {
+    btn.disabled = false;
+  }
+}
+async function clearNight() {
+  for (const id of FIELDS) $(id).value = "";
+  state.djPhoto = null;
+  showDjPhoto();
+  counts();
+  changed();
+  await save();
+}
+
+async function uploadDjPhoto(file) {
+  const btn = $("djPhotoBtn");
+  btn.disabled = true;
+  btn.textContent = "Uploading…";
+  try {
+    const blob = await shrinkSquare(file, 400, 0.82);
+    const path = "dj/" + uuid() + ".jpg";
+    const { error } = await sb.storage.from(MEDIA).upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+    if (error) throw error;
+    state.djPhoto = path;
+    changed();
+    toast("Photo added. Tap Save to show it in the app.");
+  } catch (e) {
+    toast(friendly(e));
+  } finally {
+    btn.disabled = false;
+    showDjPhoto();
+  }
+}
+
+// ---------- Bar photos ----------
+async function loadPhotos() {
+  $("photosTitle").textContent = "Photos of " + barName(state.bar);
+  const want = state.bar;
+  const { data, error } = await sb.from("bar_photos").select("*").eq("bar_id", state.bar).order("position").order("created_at");
+  if (want !== state.bar) return;
+  if (error) { toast(friendly(error)); return; }
+  state.photos = data || [];
+  drawPhotos();
+}
+function drawPhotos() {
+  const box = $("photos");
+  box.textContent = "";
+  if (!state.photos.length) {
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = "No photos yet.";
+    box.appendChild(p);
+    return;
+  }
+  state.photos.forEach((ph, i) => {
+    const t = document.createElement("div");
+    t.className = "tile";
+    const img = document.createElement("img");
+    img.src = mediaUrl(ph.path);
+    img.alt = "Photo " + (i + 1) + " of " + barName(state.bar);
+    img.loading = "lazy";
+    const tb = document.createElement("div");
+    tb.className = "tb";
+    const mk = (txt, title, fn, dis, cls) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "small " + (cls || "ghost");
+      b.textContent = txt;
+      b.title = title;
+      b.setAttribute("aria-label", title);
+      b.disabled = !!dis;
+      b.addEventListener("click", fn);
+      tb.appendChild(b);
+    };
+    mk("←", "Move earlier", () => movePhoto(i, -1), i === 0);
+    mk("→", "Move later", () => movePhoto(i, 1), i === state.photos.length - 1);
+    mk("Delete", "Delete photo " + (i + 1), () => deletePhoto(ph), false, "danger");
+    t.appendChild(img);
+    t.appendChild(tb);
+    box.appendChild(t);
+  });
+}
+async function addPhotos(files) {
+  const st = $("photoStatus");
+  const bar = state.bar;
+  let done = 0, failed = 0;
+  let pos = state.photos.reduce((m, p) => Math.max(m, p.position), -1) + 1;
+  for (const f of files) {
+    st.textContent = "Uploading " + (done + failed + 1) + " of " + files.length + "…";
+    let path = "";
+    try {
+      const { blob, w, h } = await shrinkFit(f, 1600);
+      path = "bars/" + bar + "/" + uuid() + ".jpg";
+      const up = await sb.storage.from(MEDIA).upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+      if (up.error) throw up.error;
+      const ins = await sb.from("bar_photos").insert({ bar_id: bar, path, w, h, position: pos++ });
+      if (ins.error) { await sb.storage.from(MEDIA).remove([path]); throw ins.error; }
+      done++;
+    } catch (e) {
+      failed++;
+      toast(friendly(e));
+    }
+  }
+  st.textContent = done ? done + (done === 1 ? " photo" : " photos") + " added. They're in the app now." + (failed ? " " + failed + " didn't upload." : "") : failed ? "Nothing uploaded." : "";
+  if (bar === state.bar) loadPhotos();
+}
+async function movePhoto(i, d) {
+  const list = state.photos.slice();
+  const j = i + d;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  state.photos = list;
+  drawPhotos();
+  const changes = list.map((p, k) => ({ p, k })).filter(x => x.p.position !== x.k);
+  for (const { p, k } of changes) {
+    const { error } = await sb.from("bar_photos").update({ position: k }).eq("id", p.id);
+    if (error) { toast(friendly(error)); break; }
+    p.position = k;
+  }
+  loadPhotos();
+}
+async function deletePhoto(ph) {
+  const { error } = await sb.from("bar_photos").delete().eq("id", ph.id);
+  if (error) { toast(friendly(error)); return; }
+  await sb.storage.from(MEDIA).remove([ph.path]);
+  toast("Photo deleted.");
+  loadPhotos();
+}
+
+// ---------- Coming up ----------
+async function loadUpcoming() {
+  const { data, error } = await sb.from("bar_nights").select("bar_id, night, note, dj_name").gte("night", tonight()).order("night").order("bar_id").limit(300);
+  const ul = $("upcoming");
+  ul.textContent = "";
+  if (error) { toast(friendly(error)); return; }
+  if (!data || !data.length) {
+    const li = document.createElement("li");
+    li.className = "muted";
+    li.style.cursor = "default";
+    li.textContent = "Nothing yet. Pick a bar and night above, then add a note or DJ.";
+    ul.appendChild(li);
+    return;
+  }
+  for (const r of data) {
+    const li = document.createElement("li");
+    const d = document.createElement("div");
+    d.className = "d";
+    d.textContent = rel(r.night) + " · " + barName(r.bar_id);
+    const t = document.createElement("div");
+    t.className = "t";
+    t.textContent = [r.dj_name ? (/^dj\b/i.test(r.dj_name) ? r.dj_name : "DJ " + r.dj_name) : "", r.note || ""].filter(Boolean).join(" · ");
+    li.appendChild(d);
+    li.appendChild(t);
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    const go = () => { pick(r.bar_id, r.night); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    ul.appendChild(li);
+  }
+}
+
+// ---------- One-time job: shrink profile photos from before 1.5 ----------
+const SMALL = 60 * 1024; // already small enough
+function doneSet() { try { return new Set(JSON.parse(localStorage.getItem("tm.shrink.done") || "[]")); } catch { return new Set(); } }
+function saveDone(s) { try { localStorage.setItem("tm.shrink.done", JSON.stringify([...s])); } catch {} }
+async function avatarInfo(id) {
+  const { data, error } = await sb.storage.from("avatars").list(id, { limit: 10, search: "avatar.jpg" });
+  if (error) throw error;
+  const f = (data || []).find(x => x.name === "avatar.jpg");
+  return f ? { size: Number((f.metadata && f.metadata.size) || 0), at: f.updated_at || f.created_at || "" } : null;
+}
+async function shrinkOne(row, stats) {
+  const id = row.id, path = row.photo_path;
+  const before = await avatarInfo(id);
+  if (!before) return "missing";
+  if (before.size && before.size <= SMALL) return "small";
+  const dl = await sb.storage.from("avatars").download(path);
+  if (dl.error) throw dl.error;
+  const blob = await shrinkSquare(dl.data, 400, 0.8);
+  if (blob.size >= dl.data.size) return "small";
+  // If they changed their photo while this one was shrinking, leave the new one alone.
+  const now = await avatarInfo(id);
+  if (!now || now.at !== before.at) return "changed";
+  const up = await sb.storage.from("avatars").update(path, blob, { contentType: "image/jpeg", upsert: false });
+  if (up.error) throw up.error;
+  stats.saved += dl.data.size - blob.size;
+  return "shrunk";
+}
+async function checkShrink() {
+  const { data, error } = await sb.rpc("admin_photo_list");
+  if (error) { $("shrinkCard").hidden = true; return null; } // job finished and removed (0007)
+  $("shrinkCard").hidden = false;
+  const left = data.filter(r => !doneSet().has(r.id)).length;
+  $("shrinkStatus").textContent = left ? left + " of " + data.length + " photos to check." : "All " + data.length + " photos are done.";
+  return data;
+}
+async function runShrink() {
+  const btn = $("shrinkBtn");
+  btn.disabled = true;
+  const rows = await checkShrink();
+  if (!rows) { btn.disabled = false; return; }
+  const done = doneSet();
+  const todo = rows.filter(r => !done.has(r.id));
+  const stats = { saved: 0, shrunk: 0, skipped: 0, failed: 0 };
+  let n = 0;
+  $("shrinkBar").hidden = false;
+  const tick = () => {
+    $("shrinkFill").style.width = (todo.length ? (100 * n) / todo.length : 100) + "%";
+    $("shrinkStatus").textContent = n + " of " + todo.length + " checked · " + stats.shrunk + " shrunk · " + (stats.saved / 1048576).toFixed(1) + " MB saved" + (stats.failed ? " · " + stats.failed + " failed" : "");
+  };
+  tick();
+  let next = 0;
+  const work = async () => {
+    while (next < todo.length) {
+      const row = todo[next++];
+      try {
+        const r = await shrinkOne(row, stats);
+        if (r === "shrunk") stats.shrunk++;
+        else stats.skipped++;
+        if (r !== "changed") { done.add(row.id); if (n % 10 === 0) saveDone(done); }
+      } catch (e) {
+        stats.failed++;
+        console.warn("shrink failed", row.id, e);
+      }
+      n++;
+      tick();
+    }
+  };
+  window.onbeforeunload = () => "Photos are still shrinking.";
+  await Promise.all([work(), work(), work()]);
+  window.onbeforeunload = null;
+  saveDone(done);
+  tick();
+  $("shrinkStatus").textContent += stats.failed ? ". Run it again to retry the ones that failed." : ". Done.";
+  btn.disabled = false;
+}
+
+// ---------- Start ----------
+async function signedIn(session) {
+  $("who").hidden = false;
+  $("whoEmail").textContent = session.user.email || "";
+  const { data, error } = await sb.rpc("is_admin");
+  if (error || !data) { show("denied"); return; }
+  show("editor");
+  fillBars();
+  fillChips();
+  let bar = "";
+  try { bar = localStorage.getItem("tm.admin.bar") || ""; } catch {}
+  if (!BARS.some(b => b.id === bar)) bar = BARS[0].id;
+  state.bar = ""; state.night = "";
+  pick(bar, tonight());
+  loadUpcoming();
+  checkShrink();
+}
+function signedOut() {
+  $("who").hidden = true;
+  state = { bar: "", night: "", row: null, djPhoto: null, dirty: false, pending: null, photos: [], upcoming: [] };
+  show("signin");
+}
+
+function wire() {
+  $("signinForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $("signinBtn");
+    $("signinErr").hidden = true;
+    btn.disabled = true;
+    btn.textContent = "Signing in…";
+    const { data, error } = await sb.auth.signInWithPassword({ email: $("email").value.trim().toLowerCase(), password: $("password").value });
+    btn.disabled = false;
+    btn.textContent = "Sign in";
+    if (error) {
+      $("signinErr").textContent = /invalid/i.test(error.message) ? "Wrong email or password." : friendly(error);
+      $("signinErr").hidden = false;
+      return;
+    }
+    $("password").value = "";
+    signedIn(data.session);
+  });
+  $("signOut").addEventListener("click", async () => { await sb.auth.signOut(); signedOut(); });
+  $("bar").addEventListener("change", () => pick($("bar").value, state.night));
+  $("night").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("night").value)) pick(state.bar, $("night").value); });
+  $("discard").addEventListener("click", () => {
+    const p = state.pending;
+    setForm(state.row);
+    state.pending = null;
+    if (p) pick(p.bar, p.night);
+  });
+  $("saveFirst").addEventListener("click", async () => {
+    const p = state.pending;
+    if (await save()) { state.pending = null; if (p) pick(p.bar, p.night); }
+  });
+  for (const id of FIELDS) $(id).addEventListener("input", () => { counts(); changed(); $("saveErr").hidden = true; });
+  for (const [id, kind] of [["djIg", "ig"], ["djTt", "tt"], ["djSc", "sc"]]) $(id).addEventListener("blur", () => { $(id).value = handle(kind, $(id).value); changed(); });
+  $("djLink").addEventListener("blur", () => { $("djLink").value = cleanLink($("djLink").value); changed(); });
+  $("djPhoto").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) uploadDjPhoto(f); });
+  $("djPhotoRemove").addEventListener("click", () => { state.djPhoto = null; showDjPhoto(); changed(); });
+  $("repeat").addEventListener("change", repeatInfo);
+  $("save").addEventListener("click", save);
+  $("clear").addEventListener("click", clearNight);
+  $("addPhotos").addEventListener("change", e => { const fs = [...(e.target.files || [])]; e.target.value = ""; if (fs.length) addPhotos(fs); });
+  $("shrinkBtn").addEventListener("click", runShrink);
+  window.addEventListener("beforeunload", e => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
+}
+
+(async function start() {
+  if (!window.supabase || !window.supabase.createClient) {
+    $("loading").textContent = "Couldn't load. Check your connection and refresh the page.";
+    return;
+  }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "tm-admin-auth" } });
+  wire();
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) signedIn(data.session);
+  else show("signin");
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_OUT") signedOut(); else if (ev === "TOKEN_REFRESHED" && !session) signedOut(); });
+})();
+</script>
+</body>
+</html>
