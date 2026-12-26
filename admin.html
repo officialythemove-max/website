@@ -307,6 +307,7 @@ async function render(src, sx, sy, sw, sh, w, h, quality) {
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high";
     g.drawImage(cur, cx, cy, cw, ch, 0, 0, c.width, c.height);
+    if (cur !== src) { cur.width = 0; cur.height = 0; } // phones limit total canvas memory, so free each step
     cur = c; cx = 0; cy = 0; cw = c.width; ch = c.height;
   }
   const out = document.createElement("canvas");
@@ -316,7 +317,10 @@ async function render(src, sx, sy, sw, sh, w, h, quality) {
   g.fillStyle = "#000";
   g.fillRect(0, 0, w, h);
   g.drawImage(cur, cx, cy, cw, ch, 0, 0, w, h);
-  return await new Promise((res, rej) => out.toBlob(b => (b ? res(b) : rej(new Error("Couldn't save that photo."))), "image/jpeg", quality));
+  if (cur !== src) { cur.width = 0; cur.height = 0; }
+  const blob = await new Promise((res, rej) => out.toBlob(b => (b ? res(b) : rej(new Error("Couldn't save that photo."))), "image/jpeg", quality));
+  out.width = 0; out.height = 0;
+  return blob;
 }
 /** Keeps the shape, longest side at most `max`. */
 async function shrinkFit(file, max) {
@@ -324,14 +328,14 @@ async function shrinkFit(file, max) {
   const iw = img.width, ih = img.height;
   const k = Math.min(1, max / Math.max(iw, ih));
   const w = Math.max(1, Math.round(iw * k)), h = Math.max(1, Math.round(ih * k));
-  return { blob: await render(img, 0, 0, iw, ih, w, h, 0.82), w, h };
+  try { return { blob: await render(img, 0, 0, iw, ih, w, h, 0.82), w, h }; } finally { if (img.close) img.close(); }
 }
 /** Center square, `size` x `size` (never enlarged). */
 async function shrinkSquare(src, size, quality) {
   const img = src instanceof Blob ? await decode(src) : src;
   const side = Math.min(img.width, img.height);
   const out = Math.min(size, side);
-  return await render(img, Math.floor((img.width - side) / 2), Math.floor((img.height - side) / 2), side, side, out, out, quality);
+  try { return await render(img, Math.floor((img.width - side) / 2), Math.floor((img.height - side) / 2), side, side, out, out, quality); } finally { if (src instanceof Blob && img.close) img.close(); }
 }
 
 // ---------- Bar + night picker ----------
